@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>سبيكو مباشر</title>
+<meta name="theme-color" content="#2F6BFF">
+<style>
+  :root { --blue:#2F6BFF; --deep:#1838A8; --ink:#16204A; --soft:#EEF3FF; --orange:#FF8A3D; --green:#14A06A; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; font-family: "Segoe UI", Tahoma, system-ui, sans-serif; color:var(--ink);
+    background: radial-gradient(120% 80% at 50% 0%, #DCE6FF 0%, #F6F8FF 55%, #fff 100%); }
+  main { max-width: 560px; margin: 0 auto; min-height: 100%; display:flex; flex-direction:column; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
+  header { display:flex; align-items:center; justify-content:space-between; }
+  header h1 { font-size: 20px; margin:0; }
+  .pill { font-size:12px; padding:4px 10px; border-radius:99px; background:#fff; box-shadow:0 1px 4px #0001; }
+  .pill.on { background: var(--green); color:#fff; }
+  .stage { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; min-height: 300px; }
+  #face { width: 210px; height: 210px; position:relative; transition: transform .25s ease; }
+  #face svg { width:100%; height:100%; overflow:visible; }
+  #status { font-size:15px; color:#3A4A80; min-height: 22px; }
+  .captions { width:100%; display:flex; flex-direction:column; gap:8px; max-height: 34vh; overflow-y:auto; padding: 4px 2px; }
+  .bubble { padding:10px 14px; border-radius:18px; line-height:1.55; font-size:16px; max-width: 92%; white-space: pre-wrap; unicode-bidi: plaintext; }
+  .bubble.coach { background:#fff; align-self:flex-start; box-shadow: 0 2px 10px #2F6BFF14; }
+  .bubble.me { background: var(--blue); color:#fff; align-self:flex-end; }
+  .controls { display:flex; gap:10px; align-items:center; justify-content:center; margin-top: 10px; }
+  button { font: inherit; border:0; cursor:pointer; border-radius: 999px; }
+  #go { background: var(--blue); color:#fff; font-size:18px; font-weight:700; padding: 16px 34px; box-shadow: 0 6px 0 var(--deep); }
+  #go:active { transform: translateY(3px); box-shadow: 0 3px 0 var(--deep); }
+  #go.stop { background: var(--orange); box-shadow: 0 6px 0 #C55F1E; }
+  .ghost { background:#fff; padding: 12px 16px; box-shadow: 0 1px 6px #0002; }
+  form.say { display:none; gap:8px; margin-top:10px; }
+  form.say.show { display:flex; }
+  form.say input { flex:1; font:inherit; padding: 12px 14px; border-radius: 14px; border: 1.5px solid #C9D6FF; direction:ltr; text-align:left; }
+  details { margin-top: 12px; background:#fff; border-radius: 16px; padding: 10px 14px; box-shadow: 0 1px 6px #0001; }
+  summary { cursor:pointer; font-weight:600; }
+  .grid { display:grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  label { font-size: 13px; color:#4A5785; display:flex; flex-direction:column; gap:4px; }
+  select, .grid input { font: inherit; padding: 8px; border-radius: 10px; border: 1.5px solid #D8E1FF; background:#fff; }
+  .note { font-size: 12px; color:#6A7699; margin-top: 8px; }
+  @media (prefers-reduced-motion: reduce) { #face { transition:none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>سبيكو · محادثة مباشرة</h1>
+    <span id="conn" class="pill">غير متصل</span>
+  </header>
+
+  <section class="stage">
+    <div id="face" aria-hidden="true">
+      <svg viewBox="-110 -110 220 220">
+        <defs>
+          <radialGradient id="body" cx="35%" cy="28%" r="80%">
+            <stop offset="0" stop-color="#8FB2FF"/><stop offset=".45" stop-color="#2F6BFF"/><stop offset="1" stop-color="#1838A8"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="0" cy="98" rx="62" ry="9" fill="#1838A8" opacity=".15"/>
+        <g id="bodyg">
+          <circle id="ring" cx="0" cy="0" r="92" fill="none" stroke="#2F6BFF" stroke-width="3" opacity="0"/>
+          <path d="M-78,-10 C-78,-62 -42,-84 0,-84 C42,-84 78,-62 78,-10 C78,40 46,66 4,68 L-30,90 L-22,64 C-56,58 -78,34 -78,-10Z" fill="url(#body)"/>
+          <ellipse cx="-30" cy="-58" rx="28" ry="12" fill="#fff" opacity=".22"/>
+          <path d="M-84,-8 C-84,-80 84,-80 84,-8" fill="none" stroke="#262B3A" stroke-width="8" stroke-linecap="round"/>
+          <rect x="74" y="-26" width="16" height="34" rx="8" fill="#262B3A"/><rect x="77" y="-21" width="10" height="24" rx="5" fill="#FF8A3D"/>
+          <path d="M82,8 C82,40 56,50 34,46" fill="none" stroke="#262B3A" stroke-width="5" stroke-linecap="round"/>
+          <circle id="mic" cx="32" cy="46" r="6" fill="#FF8A3D"/>
+          <g id="brows" stroke="#16204A" stroke-width="5" stroke-linecap="round">
+            <line id="browL" x1="-40" y1="-34" x2="-18" y2="-36"/><line id="browR" x1="18" y1="-36" x2="40" y2="-34"/>
+          </g>
+          <g id="eyes">
+            <ellipse cx="-28" cy="-12" rx="11" ry="13" fill="#fff"/><ellipse cx="28" cy="-12" rx="11" ry="13" fill="#fff"/>
+            <circle id="pL" cx="-27" cy="-11" r="6.5" fill="#16204A"/><circle id="pR" cx="29" cy="-11" r="6.5" fill="#16204A"/>
+            <circle cx="-25" cy="-14" r="2.2" fill="#fff"/><circle cx="31" cy="-14" r="2.2" fill="#fff"/>
+            <rect id="lidL" x="-41" y="-27" width="26" height="0" fill="#2F6BFF"/><rect id="lidR" x="15" y="-27" width="26" height="0" fill="#2F6BFF"/>
+          </g>
+          <circle cx="-48" cy="10" r="9" fill="#FF7BA0" opacity=".35"/><circle cx="48" cy="10" r="9" fill="#FF7BA0" opacity=".35"/>
+          <path id="mouth" d="M-18,16 Q0,30 18,16 Q0,24 -18,16Z" fill="#7A1E33"/>
+        </g>
+      </svg>
+    </div>
+    <div id="status">اضغط «ابدأ» وتكلّم بحرية. لا تحتاج للنقر بعدها.</div>
+    <div id="captions" class="captions" aria-live="polite"></div>
+  </section>
+
+  <div class="controls">
+    <button id="go">ابدأ المحادثة</button>
+    <button id="typeBtn" class="ghost" title="اكتب بدل الكلام">⌨️</button>
+  </div>
+  <form id="say" class="say">
+    <input id="sayText" placeholder="Type in English…" autocomplete="off">
+    <button class="ghost" type="submit">إرسال</button>
+  </form>
+
+  <details>
+    <summary>الإعدادات</summary>
+    <div class="grid">
+      <label>اسمك <input id="name" placeholder="Ali"></label>
+      <label>الشرح بـ
+        <select id="dialect">
+          <option value="iraqi">العراقية</option><option value="fusha">الفصحى المبسطة</option><option value="gulf">الخليجية</option>
+          <option value="egyptian">المصرية</option><option value="levantine">الشامية</option>
+        </select>
+      </label>
+      <label>لغة الكلام
+        <select id="coachLang">
+          <option value="arabicHelp">إنجليزي مع شرح بالعربي</option><option value="englishOnly">إنجليزي فقط</option><option value="mixed">عربي وإنجليزي معاً</option>
+        </select>
+      </label>
+      <label>المزاح
+        <select id="humor"><option value="lively">مرح</option><option value="light">خفيف</option><option value="off">بدون</option></select>
+      </label>
+      <label>الصوت
+        <select id="voice">
+          <option value="Algieba">Algieba (ناعم)</option><option value="Achird">Achird (ودود)</option><option value="Umbriel">Umbriel (هادئ)</option>
+          <option value="Puck">Puck (مرح)</option><option value="Charon">Charon (واضح)</option><option value="Orus">Orus (ثابت)</option><option value="Fenrir">Fenrir (حماسي)</option>
+        </select>
+      </label>
+      <label>المستوى
+        <select id="level"><option>A1</option><option selected>A2</option><option>B1</option><option>B2</option><option>C1</option></select>
+      </label>
+    </div>
+    <div class="note">غيّر الإعدادات ثم ابدأ محادثة جديدة. يمكنك مقاطعة سبيكو بالكلام في أي وقت.</div>
+  </details>
+</main>
+
+<script>
+(() => {
+  const API = 'https://mpikrnecedpxtphbzatt.supabase.co/functions/v1/speako';
+  const WS = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained';
+  const $ = (id) => document.getElementById(id);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- settings ----------
+  const fields = ['name', 'dialect', 'coachLang', 'humor', 'voice', 'level'];
+  const saved = JSON.parse(localStorage.getItem('speakoLive') || '{}');
+  for (const f of fields) if (saved[f]) $(f).value = saved[f];
+  for (const f of fields) $(f).addEventListener('change', () => {
+    localStorage.setItem('speakoLive', JSON.stringify(Object.fromEntries(fields.map((k) => [k, $(k).value]))));
+  });
+  let client = localStorage.getItem('speakoClient');
+  if (!client || !/^[a-f0-9]{16}$/.test(client)) {
+    client = [...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, '0')).join('');
+    localStorage.setItem('speakoClient', client);
+  }
+
+  // ---------- state ----------
+  let ws = null, micStream = null, micCtx = null, micNode = null, outCtx = null, analyser = null;
+  let playAt = 0, sources = [], live = false, coachBubble = null, meBubble = null, mood = 'idle', speakingUntil = 0;
+  const status = (t) => { $('status').textContent = t; };
+  const conn = (t, on) => { $('conn').textContent = t; $('conn').classList.toggle('on', !!on); };
+
+  function bubble(kind, text) {
+    const b = document.createElement('div');
+    b.className = 'bubble ' + kind;
+    b.textContent = text;
+    $('captions').appendChild(b);
+    $('captions').scrollTop = 1e9;
+    return b;
+  }
+
+  // ---------- audio out (24 kHz PCM from Gemini) ----------
+  function ensureOut() {
+    if (outCtx) return;
+    outCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 });
+    analyser = outCtx.createAnalyser();
+    analyser.fftSize = 512;
+    analyser.connect(outCtx.destination);
+  }
+  function playPcm(b64, rate) {
+    ensureOut();
+    const bin = atob(b64);
+    const n = bin.length >> 1;
+    const buf = outCtx.createBuffer(1, n, rate || 24000);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) {
+      let v = bin.charCodeAt(i * 2) | (bin.charCodeAt(i * 2 + 1) << 8);
+      if (v >= 32768) v -= 65536;
+      ch[i] = v / 32768;
+    }
+    const src = outCtx.createBufferSource();
+    src.buffer = buf;
+    src.connect(analyser);
+    const now = outCtx.currentTime;
+    playAt = Math.max(playAt, now + 0.04);
+    src.start(playAt);
+    playAt += buf.duration;
+    speakingUntil = performance.now() + (playAt - now) * 1000;
+    sources.push(src);
+    src.onended = () => { sources = sources.filter((s) => s !== src); };
+  }
+  function stopPlayback() {
+    for (const s of sources) { try { s.stop(); } catch (e) {} }
+    sources = [];
+    playAt = 0;
+    speakingUntil = 0;
+  }
+
+  // ---------- mic (16 kHz PCM to Gemini) ----------
+  const worklet = `
+    class Down extends AudioWorkletProcessor {
+      constructor() { super(); this.ratio = sampleRate / 16000; this.acc = []; this.pos = 0; }
+      process(inputs) {
+        const x = inputs[0][0];
+        if (!x) return true;
+        let sum = 0;
+        for (; this.pos < x.length; this.pos += this.ratio) {
+          const v = x[Math.floor(this.pos)];
+          this.acc.push(Math.max(-1, Math.min(1, v)));
+          sum += v * v;
+        }
+        this.pos -= x.length;
+        if (this.acc.length >= 1600) {
+          const out = new Int16Array(this.acc.length);
+          for (let i = 0; i < out.length; i++) out[i] = this.acc[i] * 32767;
+          this.port.postMessage({ pcm: out.buffer, level: Math.sqrt(sum / x.length) }, [out.buffer]);
+          this.acc = [];
+        }
+        return true;
+      }
+    }
+    registerProcessor('down', Down);`;
+  let micLevel = 0;
+  async function startMic() {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+    micCtx = new (window.AudioContext || window.webkitAudioContext)();
+    await micCtx.audioWorklet.addModule(URL.createObjectURL(new Blob([worklet], { type: 'text/javascript' })));
+    const src = micCtx.createMediaStreamSource(micStream);
+    micNode = new AudioWorkletNode(micCtx, 'down');
+    micNode.port.onmessage = (e) => {
+      micLevel = e.data.level;
+      if (!ws || ws.readyState !== 1) return;
+      const bytes = new Uint8Array(e.data.pcm);
+      let s = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      ws.send(JSON.stringify({ realtimeInput: { audio: { data: btoa(s), mimeType: 'audio/pcm;rate=16000' } } }));
+    };
+    src.connect(micNode);
+  }
+  function stopMic() {
+    try { micNode && micNode.disconnect(); } catch (e) {}
+    micStream && micStream.getTracks().forEach((t) => t.stop());
+    micCtx && micCtx.close();
+    micStream = micCtx = micNode = null;
+    micLevel = 0;
+  }
+
+  // ---------- conversation ----------
+  async function start() {
+    $('go').disabled = true;
+    status('أجهّز سبيكو…');
+    ensureOut();
+    outCtx.resume();
+    const profile = { name: $('name').value.trim(), dialect: $('dialect').value, coachLang: $('coachLang').value, humor: $('humor').value, level: $('level').value, goal: 'everyday conversation' };
+    let cfg;
+    try {
+      const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json', 'x-speako-client': client }, body: JSON.stringify({ action: 'live', profile }) });
+      cfg = await r.json();
+      if (!r.ok || !cfg.token) throw new Error(cfg.error || ('HTTP ' + r.status));
+    } catch (e) {
+      status('تعذّر الاتصال بالخادم: ' + e.message);
+      $('go').disabled = false;
+      return;
+    }
+    window.__live = { model: cfg.model };
+    ws = new WebSocket(WS + '?access_token=' + encodeURIComponent(cfg.token));
+    ws.onopen = () => {
+      ws.send(JSON.stringify({ setup: {
+        model: 'models/' + cfg.model,
+        generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: $('voice').value || cfg.voice } } } },
+        systemInstruction: { parts: [{ text: cfg.system }] },
+        inputAudioTranscription: {},
+        outputAudioTranscription: {},
+      } }));
+    };
+    ws.onmessage = async (ev) => {
+      const text = typeof ev.data === 'string' ? ev.data : await ev.data.text();
+      let m;
+      try { m = JSON.parse(text); } catch (e) { return; }
+      onServer(m);
+    };
+    ws.onclose = (ev) => {
+      window.__live.closed = { code: ev.code, reason: ev.reason };
+      if (live) status(ev.code === 1000 ? 'انتهت المحادثة.' : 'انقطع الاتصال (' + ev.code + (ev.reason ? ': ' + ev.reason : '') + ').');
+      end(true);
+    };
+    ws.onerror = () => status('خطأ في الاتصال.');
+  }
+
+  async function onServer(m) {
+    if (m.setupComplete) {
+      live = true;
+      conn('متصل', true);
+      $('go').disabled = false;
+      $('go').textContent = 'إنهاء';
+      $('go').classList.add('stop');
+      ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: 'Hi! (The call just started. Greet me.)' }] }], turnComplete: true } }));
+      try {
+        await startMic();
+        status('أسمعك… تكلّم متى شئت.');
+      } catch (e) {
+        status('لم أستطع فتح الميكروفون. اكتب بدلاً من ذلك ⌨️');
+        $('say').classList.add('show');
+      }
+      return;
+    }
+    const sc = m.serverContent;
+    if (!sc) return;
+    if (sc.interrupted) { stopPlayback(); coachBubble = null; }
+    if (sc.inputTranscription && sc.inputTranscription.text) {
+      if (!meBubble) meBubble = bubble('me', '');
+      meBubble.textContent += sc.inputTranscription.text;
+      $('captions').scrollTop = 1e9;
+    }
+    if (sc.outputTranscription && sc.outputTranscription.text) {
+      meBubble = null;
+      if (!coachBubble) coachBubble = bubble('coach', '');
+      coachBubble.textContent += sc.outputTranscription.text;
+      $('captions').scrollTop = 1e9;
+      moodFrom(coachBubble.textContent);
+    }
+    const parts = (sc.modelTurn && sc.modelTurn.parts) || [];
+    for (const p of parts) {
+      if (p.inlineData && /audio/.test(p.inlineData.mimeType || '')) {
+        const rate = +(/rate=(\d+)/.exec(p.inlineData.mimeType) || [])[1] || 24000;
+        playPcm(p.inlineData.data, rate);
+        window.__live.audioChunks = (window.__live.audioChunks || 0) + 1;
+      }
+    }
+    if (sc.turnComplete) { coachBubble = null; meBubble = null; }
+  }
+
+  function end(fromClose) {
+    live = false;
+    stopMic();
+    stopPlayback();
+    if (ws && !fromClose) { try { ws.close(1000); } catch (e) {} }
+    ws = null;
+    conn('غير متصل', false);
+    $('go').disabled = false;
+    $('go').textContent = 'ابدأ المحادثة';
+    $('go').classList.remove('stop');
+  }
+
+  $('go').onclick = () => (live ? (end(false), status('انتهت المحادثة.')) : start());
+  $('typeBtn').onclick = () => { $('say').classList.toggle('show'); $('sayText').focus(); };
+  $('say').onsubmit = (e) => {
+    e.preventDefault();
+    const t = $('sayText').value.trim();
+    if (!t || !ws || ws.readyState !== 1) return;
+    stopPlayback();
+    meBubble = null;
+    bubble('me', t);
+    ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: t }] }], turnComplete: true } }));
+    $('sayText').value = '';
+  };
+
+  // ---------- face: mouth follows the real audio, eyes blink, mood from the words ----------
+  function moodFrom(t) {
+    const s = t.toLowerCase();
+    if (/say:|try again|almost|close|tiny|small (fix|thing)|instead|we say|correct/.test(s)) mood = 'fix';
+    else if (/great|perfect|amazing|awesome|wow|excellent|nice|proud|well done|haha/.test(s)) mood = 'happy';
+    else if (/sorry|didn.t catch|again, slowly|repeat/.test(s)) mood = 'confused';
+    else mood = 'talk';
+  }
+  const mouth = $('mouth'), g = $('bodyg'), ring = $('ring');
+  let blinkAt = performance.now() + 2500, open = 0, t0 = performance.now();
+  const data = new Uint8Array(256);
+  function frame(now) {
+    let level = 0;
+    if (analyser && now < speakingUntil + 200) {
+      analyser.getByteTimeDomainData(data);
+      let sum = 0;
+      for (const v of data) sum += (v - 128) * (v - 128);
+      level = Math.min(1, Math.sqrt(sum / data.length) / 28);
+    }
+    open += (level - open) * 0.45;
+    const talking = now < speakingUntil;
+    const listening = live && !talking && micLevel > 0.02;
+    const smile = mood === 'happy' ? 10 : mood === 'fix' ? 3 : mood === 'confused' ? -2 : 6;
+    const o = Math.max(0, open * 22);
+    mouth.setAttribute('d', `M-18,16 Q0,${16 + smile + o} 18,16 Q0,${16 + Math.max(2, smile * 0.4) + o * 1.4} -18,16Z`);
+    const blink = now > blinkAt && now < blinkAt + 120;
+    if (now > blinkAt + 120) blinkAt = now + 2200 + Math.random() * 3000;
+    for (const id of ['lidL', 'lidR']) $(id).setAttribute('height', blink ? 26 : (mood === 'confused' ? 6 : 0));
+    const browUp = mood === 'happy' ? -4 : mood === 'confused' ? 3 : listening ? -3 : 0;
+    $('browL').setAttribute('y1', -34 + browUp + (mood === 'confused' ? 4 : 0)); $('browL').setAttribute('y2', -36 + browUp);
+    $('browR').setAttribute('y1', -36 + browUp); $('browR').setAttribute('y2', -34 + browUp);
+    const t = (now - t0) / 1000;
+    if (!reduce) {
+      const bob = Math.sin(t * 2) * 3 + (talking ? Math.sin(t * 9) * open * 3 : 0);
+      const tilt = mood === 'confused' ? -6 : listening ? 4 : Math.sin(t * 0.7) * 2;
+      g.setAttribute('transform', `translate(0 ${bob.toFixed(2)}) rotate(${tilt.toFixed(2)})`);
+      const look = listening ? 2 : Math.sin(t * 0.5) * 2;
+      $('pL').setAttribute('cx', -27 + look); $('pR').setAttribute('cx', 29 + look);
+    }
+    ring.setAttribute('opacity', listening ? Math.min(0.8, micLevel * 8).toFixed(2) : 0);
+    ring.setAttribute('r', 92 + (listening ? micLevel * 60 : 0));
+    $('mic').setAttribute('fill', listening ? '#14A06A' : '#FF8A3D');
+    if (talking) status(mood === 'fix' ? 'سبيكو يصحّح بلطف… (قاطعه بالكلام متى شئت)' : 'سبيكو يتكلم… (قاطعه بالكلام متى شئت)');
+    else if (live) status('أسمعك… تكلّم متى شئت.');
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
